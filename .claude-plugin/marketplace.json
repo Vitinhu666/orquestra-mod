@@ -1,6 +1,6 @@
 {
   "name": "orquestra-mods",
   "owner": { "name": "Vitinhu666" },
-  "description": "Mods do Claude Code de Vitinhu666",
+  "description": "Plugins do Claude Code de Vitinhu666: orquestra de modelos e economia de tokens",
   "plugins": [{ "name": "orquestra", "source": "./" }]
 }
