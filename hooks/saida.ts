@@ -13,7 +13,7 @@ export function comprimir(texto: string): string {
   const limpas = texto
     .replace(ANSI, '')
     .split('\n')
-    .map(l => (l.split('\r').pop() ?? '').trimEnd())
+    .map(l => (l.replace(/\r+$/, '').split('\r').pop() ?? '').trimEnd())
 
   // Junta linhas iguais seguidas e linhas em branco seguidas.
   const linhas: string[] = []

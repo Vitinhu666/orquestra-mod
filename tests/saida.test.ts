@@ -1,4 +1,4 @@
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 
 import { comprimir } from '../hooks/saida'
 
@@ -38,7 +38,7 @@ test('o resultado do Bash chega comprimido ao modelo, e /orquestra saida off dev
   expect(ligada).not.toContain('linha 300')
 
   const r = await $.command.run({ command: 'orquestra', args: 'saida off' })
-  expect(JSON.stringify(r)).toContain('desligada')
+  expect(JSON.stringify(r)).toContain('OFF')
   const desligada = JSON.stringify(await $.tool.call({ tool: 'Bash', command: 'seq 600' }))
   expect(desligada).toContain('linha 300')
 
@@ -54,19 +54,30 @@ test('saída curta do Bash passa sem mudar', async ($, on) => {
 })
 
 test('/orquestra curto on|off põe e tira a instrução de respostas curtas do prompt de sistema', async ($, on) => {
+  mock.clock(on)
   on('prompt.compose', () => ({ sections: [{ id: 'base', text: 'base', scope: 'shared' as const }] }))
   const ids = async () => (await $.prompt.compose({ model: 'claude-sonnet-5-5', promptModel: 'claude-sonnet-5-5', surfaces: [], tools: [], outputStyle: null, traits: [] })).sections.map(s => s.id)
 
   expect(await ids()).toContain('orquestra:curto')
 
   const r = await $.command.run({ command: 'orquestra', args: 'curto off' })
-  expect(JSON.stringify(r)).toContain('desligadas')
-  expect(await ids()).toEqual(['base'])
+  expect(JSON.stringify(r)).toContain('OFF')
+  expect(await ids()).not.toContain('orquestra:curto')
 
   await $.command.run({ command: 'orquestra', args: 'curto on' })
   expect(await ids()).toContain('orquestra:curto')
 
   const status = JSON.stringify(await $.command.run({ command: 'orquestra', args: '' }))
-  expect(status).toContain('Respostas curtas: ligadas')
-  expect(status).toContain('Saída de terminal enxuta: ligada')
+  expect(status).toContain('Respostas curtas: ON')
+  expect(status).toContain('Saída de terminal enxuta: ON')
+})
+
+test('comprimir não apaga nada quando a saída usa quebra de linha do Windows (\r\n)', () => {
+  const texto = Array.from({ length: 400 }, (_, i) => `linha ${i}`).join('\r\n') + '\r\n'
+  const saida = comprimir(texto)
+  expect(saida).toContain('linha 0')
+  expect(saida).toContain('linha 399')
+  expect(saida).toContain('omitidas pela orquestra')
+  expect(comprimir('a\r\nb\r\n')).toBe('a\nb\n')
+  expect(comprimir('baixando 10%\r\nbaixando 20%\r\n')).toBe('baixando 10%\nbaixando 20%\n')
 })
