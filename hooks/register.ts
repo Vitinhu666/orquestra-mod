@@ -76,14 +76,14 @@ const cacheUsoAtom = atom({ plugin: 'orquestra', key: 'cacheUso' } as const, { l
 
 
 
-// Mapa do código: gerado sob demanda, refeito no máximo a cada 2 minutos depois de uma edição.
+// Mapa do código: gerado sob demanda, refeito no máximo a cada 5 minutos depois de uma edição.
 let mapaTexto = ''
 let mapaEm = Number.NEGATIVE_INFINITY
 let mapaSujo = true
 
 async function mapaAtual($: Ctx, forcar = false): Promise<string> {
   const agora = await $.clock.now()
-  if (forcar || (mapaSujo && agora - mapaEm > 120_000)) {
+  if (forcar || (mapaSujo && agora - mapaEm > 300_000)) {
     mapaSujo = false
     mapaEm = agora
     mapaTexto = await gerarMapa($).catch(() => mapaTexto)

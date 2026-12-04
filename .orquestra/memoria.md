@@ -9,3 +9,4 @@
 - registro.anotar é ler-mudar-gravar: precisa de fila (agentes em paralelo perdiam soma). update() exige átomo literal: sem mapa dinâmico de átomos.
 - Plano/agentes/gasto são por conversa: donoAtom (id da sessão) + planoEmAtom; pedido novo solta plano terminado ou parado >30 min (expirarPlano).
 - Textos puros (CLASSIFICADOR, INSTRUCAO_*, LISTA_COMANDOS) ficam em hooks/textos.ts e escada/constantes em hooks/niveis.ts; átomos e update continuam em register.ts. limitarMemoria guarda 3 linhas por assunto ao estourar 4000.
+- Etapas só em trabalho grande (3+ partes separáveis, nota 5+; na dúvida false): agentes releem o contexto do zero e custam token. Mapa do código refeito no máx. a cada 5 min para não quebrar o cache.
