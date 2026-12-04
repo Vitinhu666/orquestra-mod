@@ -1,7 +1,7 @@
 {
   "name": "orquestra",
-  "version": "0.12.0",
-  "description": "Escolhe o modelo e o esforço de cada prompt (Haiku a Opus), com piso de risco, atalhos (@opus max), revisão independente, aprendizado por projeto, economia de tokens e relatório de gasto",
+  "version": "0.21.0",
+  "description": "Escolhe sozinho o modelo e o esforço de cada pedido (Haiku a Opus) e mostra na barra o uso, o plano e os agentes de cada conversa",
   "author": { "name": "Vitinhu666" },
   "types": "./types/index.d.ts"
 }

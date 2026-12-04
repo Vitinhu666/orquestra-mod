@@ -24,7 +24,7 @@ test('cada prompt escolhe modelo e esforço do turno principal', async ($, on) =
   }
 
   // Bug sutil: Opus, high.
-  respostas.push('{"nivel": 8, "motivo": "bug sutil de concorrência"}')
+  respostas.push('{"nivel": 9, "sonnet_basta": false, "sonnet_xhigh_basta": false, "por_que_subir": "o Sonnet high erraria o raciocínio sutil", "motivo": "bug sutil de concorrência"}')
   await $.prompt.submit({ text: 'tem uma race condition no worker' })
   let visto = await passo()
   expect(visto.model).toBe('claude-opus-5-5')
@@ -35,7 +35,7 @@ test('cada prompt escolhe modelo e esforço do turno principal', async ($, on) =
   expect(visto.model).toBe('claude-sonnet-5-5')
 
   // Queda de um nível só: mantém Opus high (não perde o cache).
-  respostas.push('{"nivel": 7, "motivo": "refatoração"}')
+  respostas.push('{"nivel": 8, "sonnet_xhigh_basta": false, "sonnet_basta": false, "por_que_subir": "o Sonnet high erraria o raciocínio sutil", "motivo": "refatoração"}')
   await $.prompt.submit({ text: 'agora refatora esse módulo' })
   visto = await passo()
   expect(visto.model).toBe('claude-opus-5-5')
@@ -43,7 +43,7 @@ test('cada prompt escolhe modelo e esforço do turno principal', async ($, on) =
 
   // Coisa trivial: desce pro Haiku low.
   respostas.push('Claro! {"nivel": 1, "motivo": "agradecimento"}')
-  await $.prompt.submit({ text: 'valeu!' })
+  await $.prompt.submit({ text: 'qual o horário do deploy?' })
   visto = await passo()
   expect(visto.model).toBe('claude-haiku-5-5')
   expect(visto.effort).toBe('low')

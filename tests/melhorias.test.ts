@@ -88,7 +88,7 @@ function preparar(on: Parameters<Parameters<typeof test>[1]>[1], nivel: () => nu
   })
   on('model.complete', () => {
     triagens.n++
-    return { value: { isAnswered: true, text: `{"nivel": ${nivel()}, "motivo": "teste"}`, usage: USO } }
+    return { value: { isAnswered: true, text: `{"nivel": ${nivel()}, "motivo": "teste", "sonnet_basta": false, "sonnet_xhigh_basta": false, "por_que_subir": "o Sonnet high erraria o raciocínio sutil"}`, usage: USO } }
   })
   on('ui.status', () => ({ value: undefined }))
   on('ui.toast', (_$, e) => {

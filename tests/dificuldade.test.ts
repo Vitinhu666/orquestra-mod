@@ -14,10 +14,10 @@ test('pedeAjuda reconhece reclamação de que não funcionou e ignora pedido nor
   }
 })
 
-test('ajustarNivel soma o ajuste e nunca sai da escala de 1 a 8', () => {
+test('ajustarNivel soma o ajuste e nunca sai da escala de 1 a 9', () => {
   expect(ajustarNivel(5, 1)).toBe(6)
   expect(ajustarNivel(5, -1)).toBe(4)
-  expect(ajustarNivel(8, 2)).toBe(8)
+  expect(ajustarNivel(9, 2)).toBe(9)
   expect(ajustarNivel(1, -1)).toBe(1)
 })
 

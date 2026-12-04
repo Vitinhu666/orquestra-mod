@@ -8,9 +8,23 @@ export function pedeAjuda(texto: string): boolean {
   return DIFICULDADE.test(texto)
 }
 
-// Soma o ajuste (sensibilidade e reforço) à nota, sem sair da escala 1–8.
+// Resposta curta que só manda seguir: o pedido herda o nível do anterior, sem chamar a triagem.
+const CONTINUACAO =
+  /^\s*(ok(ay)?|sim|s|certo|isso( mesmo)?|pode|pode\s+(seguir|continuar|fazer|ir)|continu(a|ar)|segue|vai|bora|faz\s+isso|fa[çc]a|manda\s+ver|tudo\s+bem)[\s.!,]*$/i
+// Só agradece ou elogia: trabalho trivial, nível 1, sem chamar a triagem.
+const AGRADECIMENTO = /^\s*(valeu|vlw|obrigad[oa]|show|perfeito|[óo]timo|legal|beleza|blz|entendi|top)( demais| mesmo)?[\s.!,]*$/i
+
+export function ehContinuacao(texto: string): boolean {
+  return texto.length <= 40 && CONTINUACAO.test(texto) && !DIFICULDADE.test(texto)
+}
+
+export function ehAgradecimento(texto: string): boolean {
+  return texto.length <= 40 && AGRADECIMENTO.test(texto)
+}
+
+// Soma o ajuste (sensibilidade e reforço) à nota, sem sair da escala 1–9.
 export function ajustarNivel(nivel: number, extra: number): number {
-  return Math.max(1, Math.min(8, nivel + extra))
+  return Math.max(1, Math.min(9, nivel + extra))
 }
 
 // O que o classificador deve saber do turno anterior: curto, para não custar nem distrair.

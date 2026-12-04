@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { limitarMemoria, montarMapa, simbolos } from '../hooks/projeto'
+import { limitarMemoria, montarMapa, simbolos, temaDe } from '../hooks/projeto'
 
 const USO = { input_tokens: 1, output_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 }
 const COMPOSE = { model: 'claude-sonnet-5-5', promptModel: 'claude-sonnet-5-5', surfaces: [], tools: [], outputStyle: null, traits: [] } as const
@@ -138,4 +138,24 @@ test('sem git, o mapa percorre as pastas e uma pasta cheia de imagens não escon
 
   const r = JSON.stringify(await $.command.run({ command: 'orquestra', args: 'mapa atualizar' }))
   expect(r).toContain('Mapa do código refeito (1 arquivos)')
+})
+
+test('limitarMemoria passando do limite guarda as 3 linhas mais recentes de cada assunto', () => {
+  const limites = Array.from({ length: 200 }, (_, i) => `- 2026-12-0${(i % 9) + 1} Limites da barra: ajuste número ${i} com um texto comprido para pesar no total`)
+  const outro = ['- 2026-11-01 Opus: só entra com justificativa', '- 2026-11-02 Opus: o piso por etapas é Sonnet high']
+  const texto = ['# Memória do projeto', outro[0]!, ...limites.slice(0, 100), outro[1]!, ...limites.slice(100)].join('\n')
+  expect(texto.length).toBeGreaterThan(4000)
+
+  const r = limitarMemoria(texto)
+  expect(r.length).toBeLessThanOrEqual(4000)
+  // O assunto antigo e raro sobrevive; o que se repetia fica com as 3 últimas.
+  expect(r).toContain('Opus: só entra com justificativa')
+  expect(r).toContain('Opus: o piso por etapas')
+  expect(r).toContain('número 199')
+  expect(r).toContain('número 198')
+  expect(r).toContain('número 197')
+  expect(r).not.toContain('número 196 ')
+  expect(r).not.toContain('número 0 ')
+  expect(temaDe('- 2026-12-04 Limites da barra: x')).toBe('limites da barra')
+  expect(temaDe('- sem tema aqui')).toBe('geral')
 })

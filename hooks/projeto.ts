@@ -35,10 +35,31 @@ export function montarMapa(arquivos: { caminho: string; texto: string }[]): stri
   return mapa
 }
 
-// A memória mais recente cabe no limite; o que passa disso fica de fora, do começo.
+// O assunto de uma linha da memória: o que vem antes do primeiro ":" ("- 2026-12-04 Limites da barra: ..."), ou "geral".
+export function temaDe(linha: string): string {
+  const m = /^-\s+(?:\d{4}-\d{2}-\d{2}\s+)?([^:\n]{2,40}):/.exec(linha)
+  return (m?.[1] ?? 'geral').trim().toLowerCase()
+}
+
+const POR_TEMA = 3
+
+// A memória cabe no limite sem perder um assunto inteiro: passando do limite, cada assunto fica com as 3 linhas mais
+// recentes (as antigas do mesmo assunto saem primeiro); se ainda passar, o que sobra é cortado do começo.
 export function limitarMemoria(texto: string): string {
   if (texto.length <= MAX_MEMORIA) return texto
-  return `…\n${texto.slice(-MAX_MEMORIA).replace(/^[^\n]*\n/, '')}`
+  const linhas = texto.split('\n')
+  const manter = linhas.map(() => true)
+  const vistos = new Map<string, number>()
+  for (let i = linhas.length - 1; i >= 0; i--) {
+    if (!linhas[i]!.startsWith('- ')) continue
+    const tema = temaDe(linhas[i]!)
+    const n = (vistos.get(tema) ?? 0) + 1
+    vistos.set(tema, n)
+    if (n > POR_TEMA) manter[i] = false
+  }
+  const enxuto = linhas.filter((_, i) => manter[i]).join('\n')
+  if (enxuto.length <= MAX_MEMORIA) return enxuto
+  return `…\n${enxuto.slice(-MAX_MEMORIA).replace(/^[^\n]*\n/, '')}`
 }
 
 export async function lerMemoria($: Ctx): Promise<string> {
@@ -57,7 +78,10 @@ export async function anotarMemoria($: Ctx, nota: string): Promise<void> {
     atual = '# Memória do projeto\n'
   }
   const dia = new Date(await $.clock.now()).toISOString().slice(0, 10)
-  await $.fs.write(ARQUIVO_MEMORIA, `${atual.replace(/\n*$/, '\n')}- ${dia} ${nota.trim()}\n`)
+  const linha = `- ${dia} ${nota.trim()}`
+  // A mesma nota no mesmo dia não entra duas vezes.
+  if (atual.split('\n').includes(linha)) return
+  await $.fs.write(ARQUIVO_MEMORIA, `${atual.replace(/\n*$/, '\n')}${linha}\n`)
 }
 
 async function listarArquivos($: Ctx): Promise<string[]> {
@@ -93,14 +117,22 @@ export async function gerarMapa($: Ctx): Promise<string> {
     .filter(c => CODIGO.test(c) && !c.split('/').some(p => IGNORAR.has(p)))
     .sort()
     .slice(0, MAX_ARQUIVOS)
+  // Leituras em lotes de 16: o mapa é refeito dentro do prompt.compose, então ler um a um atrasava o pedido.
   const arquivos: { caminho: string; texto: string }[] = []
-  for (const caminho of codigo) {
-    try {
-      const texto = await $.fs.read(caminho)
-      arquivos.push({ caminho, texto: texto.length > MAX_TAMANHO_ARQUIVO ? '' : texto })
-    } catch {
-      arquivos.push({ caminho, texto: '' })
-    }
+  for (let i = 0; i < codigo.length; i += 16) {
+    const lote = codigo.slice(i, i + 16)
+    arquivos.push(
+      ...(await Promise.all(
+        lote.map(async caminho => {
+          try {
+            const texto = await $.fs.read(caminho)
+            return { caminho, texto: texto.length > MAX_TAMANHO_ARQUIVO ? '' : texto }
+          } catch {
+            return { caminho, texto: '' }
+          }
+        }),
+      )),
+    )
   }
   return montarMapa(arquivos)
 }

@@ -10,6 +10,13 @@ const ESFORCO: Record<string, Esforco> = {
   max: 'max',
 }
 
+// "@etapas cria a landing page": força o modo por etapas (análise, plano, execução) neste pedido.
+// Pode vir antes de um atalho de modelo: "@etapas @opus alto ...". Precisa de texto depois.
+export function lerEtapas(texto: string): string | null {
+  const m = /^\s*@etapas(?=\s|$)\s*([\s\S]*)$/i.exec(texto)
+  return m && m[1]!.trim() ? m[1]!.trim() : null
+}
+
 // "@opus max refatora tudo", "@sonnet alto muda a cor": escolhe modelo e esforço só para este pedido.
 // Sem esforço, vale high. O atalho precisa de texto depois dele.
 export function lerAtalho(texto: string): Atalho | null {

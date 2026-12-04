@@ -3,7 +3,7 @@ import type { TurnStepInput } from 'claude-code'
 
 const USO = { input_tokens: 1, output_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 }
 const PEDIDO_MAX =
-  '{"nivel": 8, "motivo": "crítico", "max": true, "motivo_max": "raciocínio de segurança profundo", "alternativa": "sonnet-high", "motivo_alternativa": "resolve bem com boa qualidade"}'
+  '{"nivel": 9, "sonnet_basta": false, "sonnet_xhigh_basta": false, "por_que_subir": "o Sonnet high erraria o raciocínio sutil", "motivo": "crítico", "max": true, "motivo_max": "raciocínio de segurança profundo", "alternativa": "sonnet-high", "motivo_alternativa": "resolve bem com boa qualidade"}'
 
 function preparar(on: Parameters<Parameters<typeof test>[1]>[1]) {
   const vistos: TurnStepInput[] = []
@@ -62,7 +62,7 @@ test('sem pedido pendente, /orquestra max só avisa', async ($, on) => {
 test('depois de liberar o Opus max, o pedido seguinte volta à triagem e não herda o max', async ($, on) => {
   const relogio = mock.clock(on)
   const vistos: TurnStepInput[] = []
-  const respostas = [PEDIDO_MAX, '{"nivel": 7, "motivo": "refatoração", "max": false}']
+  const respostas = [PEDIDO_MAX, '{"nivel": 8, "sonnet_xhigh_basta": false, "sonnet_basta": false, "por_que_subir": "o Sonnet high erraria o raciocínio sutil", "motivo": "refatoração", "max": false}']
   on('prompt.submit', ($, e) => ({ text: e.text }))
   on('model.complete', () => ({ value: { isAnswered: true, text: respostas.shift()!, usage: USO } }))
   on('ui.status', () => ({ value: undefined }))
